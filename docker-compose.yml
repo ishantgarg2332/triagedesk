@@ -1,0 +1,35 @@
+# MLflow is on 5001 because macOS AirPlay already uses port 5000.
+# Ports are bound to 127.0.0.1 so only your own machine can reach them.
+services:
+  mlflow:
+    build: .
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts
+      --allowed-hosts mlflow:5000,localhost:5000,localhost:5001,127.0.0.1:5001
+    ports: ["127.0.0.1:5001:5000"]
+    volumes: ["mlflow-data:/mlflow"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:5000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # Runs once: makes the data, trains, promotes, exits.
+  train:
+    build: .
+    command: sh -c "python data/generate_tickets.py && python -m triagedesk.train"
+    environment: { MLFLOW_TRACKING_URI: "http://mlflow:5000" }
+    depends_on:
+      mlflow: { condition: service_healthy }
+
+  api:
+    build: .
+    environment: { MLFLOW_TRACKING_URI: "http://mlflow:5000" }
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      train: { condition: service_completed_successfully }
+
+volumes:
+  mlflow-data:

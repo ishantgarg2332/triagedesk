@@ -1,0 +1,26 @@
+text,category
+"You took 49 euros from me and I cancelled in October",billing
+"Our finance dept needs the VAT invoice for November",billing
+"Why am I still paying for five seats when we only have three people?",billing
+"Discount code from your newsletter wasn't applied at checkout",billing
+"we switched to annual but got billed monthly again",billing
+"Spinner goes round forever when I hit save",bug
+"Totals at the bottom of the table don't add up any more",bug
+"App closes itself as soon as I take a photo",bug
+"Since this morning every link gives me a 404",bug
+"Emails go out with the customer name missing",bug
+"Would be handy to drag and drop rows into a different order",feature_request
+"Do you intend to integrate with Google Sheets at some point?",feature_request
+"Let us set our own colours and logo please",feature_request
+"An offline mode would make this perfect for site visits",feature_request
+"Suggestion: show a preview before sending",feature_request
+"Sign in says my user doesn't exist but I registered last week",account
+"New phone, lost my authenticator, can't get in",account
+"I got married and need my surname updated",account
+"Make Priya an admin instead of me",account
+"Close our workspace, we no longer need it",account
+"What's the difference between archive and delete?",how_to
+"Trying to import contacts from a spreadsheet, what format should it be?",how_to
+"Is it possible to print just one page of a report?",how_to
+"Can't work out where the tags are managed",how_to
+"Do you have a video showing how to get started?",how_to

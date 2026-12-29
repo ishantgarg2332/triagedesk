@@ -98,7 +98,7 @@ if __name__ == "__main__":
     print(f"  F1 on handwritten tickets:    {r['f1_handwritten']:.3f}")
     if r["champion_f1"] is not None:
         print(f"  Previous champion:            {r['champion_f1']:.3f}")
-    print("  Promoted to champion" if r["promoted"] else "  Not promoted: no better than the champion")
+    print("  Promoted to champion" if r["promoted"] else "  Not promoted: below 0.80 or no better than the champion")
 
-if r["f1_macro"] < 0.80:
-    sys.exit(f"Quality gate failed: F1 is {r['f1_macro']:.3f}, needs 0.80")
+    if r["f1_macro"] < 0.80:
+        sys.exit(f"Quality gate failed: F1 is {r['f1_macro']:.3f}, needs 0.80")

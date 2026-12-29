@@ -6,6 +6,8 @@ from contextlib import asynccontextmanager
 
 from triagedesk.config import ALIAS, CATEGORY_MODEL, TRACKING_URI  # first: sets MLflow options
 
+import json
+import time
 import mlflow
 import mlflow.sklearn
 from fastapi import FastAPI, Request
@@ -46,11 +48,19 @@ def health(request: Request) -> dict:
 
 @app.post("/classify")
 def classify(ticket: Ticket, request: Request) -> Classification:
+    start = time.perf_counter()
     model = request.app.state.model
     probabilities = model.predict_proba([ticket.text])[0]
     best = probabilities.argmax()
-    return Classification(
+    result = Classification(
         category=str(model.classes_[best]),
         confidence=round(float(probabilities[best]), 3),
         model_version=request.app.state.version,
     )
+    # The ticket text is left out on purpose: it can contain personal data.
+    print(json.dumps({
+        "event": "classify",
+        "latency_ms": round((time.perf_counter() - start) * 1000, 2),
+        **result.model_dump(),
+    }), flush=True)
+    return result

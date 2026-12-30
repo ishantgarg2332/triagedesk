@@ -1,22 +1,7 @@
 import numpy as np
 from pathlib import Path
+from functools import lru_cache
 from triagedesk.llm import embed
-
-def cosine_similarity(a: list[float], b: list[float]) -> float:
-    return np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b))
-
-
-def find_articles(ticket: str, k: int = 3) -> list[dict]:
-    all_articles = load_articles()
-    vectors = embed([ticket] + [article["text"] for article in all_articles])
-    ticket_vector, article_vectors = vectors[0], vectors[1:]
-
-    similarity_scores = []
-    for article, vector in zip(all_articles, article_vectors):
-        similarity_scores.append((article, cosine_similarity(ticket_vector, vector)))
-
-    similarity_scores.sort(key=lambda x: x[1], reverse=True)
-    return [{"id": article["id"], "text": article["text"], "score": score} for article, score in similarity_scores[:k]]
 
 def load_articles() -> list[dict]:
     md_files = [file for file in Path("help_docs").glob("*.md")]
@@ -27,6 +12,26 @@ def load_articles() -> list[dict]:
         for num, section in enumerate(content, start=1):
             articles.append({"id": f"{file_id}-{num}", "text": section})
     return articles
+
+all_articles = load_articles()
+
+def cosine_similarity(a: list[float], b: list[float]) -> float:
+    return np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b))
+
+@lru_cache
+def load_article_vectors(ticket: str):
+    vectors = embed([ticket] + [article["text"] for article in all_articles])
+    return (vectors[0], vectors[1:])
+
+def find_articles(ticket: str, k: int = 3) -> list[dict]:
+    (ticket_vector, article_vectors) = load_article_vectors(ticket)
+
+    similarity_scores = []
+    for article, vector in zip(all_articles, article_vectors):
+        similarity_scores.append((article, cosine_similarity(ticket_vector, vector)))
+
+    similarity_scores.sort(key=lambda x: x[1], reverse=True)
+    return [{"id": article["id"], "text": article["text"], "score": score} for article, score in similarity_scores[:k]]
 
 
 if __name__ == "__main__":

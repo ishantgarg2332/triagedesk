@@ -12,3 +12,5 @@ httpx==0.29.0
 
 python-dotenv==1.2.5
 litellm==1.115.1
+
+tenacity==9.2.1

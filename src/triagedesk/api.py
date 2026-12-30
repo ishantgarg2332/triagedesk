@@ -13,6 +13,7 @@ import mlflow.sklearn
 from fastapi import FastAPI, Request
 from mlflow import MlflowClient
 from pydantic import BaseModel, Field
+from triagedesk.draft import DraftReply, draft_reply
 
 
 
@@ -62,5 +63,18 @@ def classify(ticket: Ticket, request: Request) -> Classification:
         "event": "classify",
         "latency_ms": round((time.perf_counter() - start) * 1000, 2),
         **result.model_dump(),
+    }), flush=True)
+    return result
+
+@app.post("/draft")
+def draft(ticket: Ticket, request: Request) -> DraftReply:
+    start = time.perf_counter()
+    result = draft_reply(ticket.text)
+    # The ticket text is left out on purpose: it can contain personal data.
+    print(json.dumps({
+        "event": "draft-reply",
+        "latency_ms": round((time.perf_counter() - start) * 1000, 2),
+        "answered": result.answered,
+        "flagged": result.flagged
     }), flush=True)
     return result

@@ -1,4 +1,5 @@
 import json
+import sys
 from pathlib import Path
 from triagedesk.rag import find_articles
 from triagedesk.draft import draft_reply
@@ -14,8 +15,6 @@ for case in cases:
     if articles[0]["id"] == case["article"]:
         hits += 1
     print(f"Ticket: {case['ticket']}\nExpected: {case['article']}\nGot: {articles[0]['id']}\n---")
-
-print(f"Search hit rate: {hits}/{total}")
 
 answered_ok, answered_total = 0, 0
 flagged_ok, flagged_total = 0, 0
@@ -43,5 +42,11 @@ for case in cases:
         else:
             print(f"Ticket: {case['ticket']}\nExpected: {case['flagged']}\nGot: {result.flagged}\n---")
 
+print(f"Search hit rate: {hits}/{total}")
 print(f"Answered correct: {answered_ok}/{answered_total}")
 print(f"Flagged correct:  {flagged_ok}/{flagged_total}")
+print(f"Errors: {errors}")
+
+
+if answered_ok != answered_total or flagged_ok != flagged_total or errors != 0:
+    sys.exit(1)

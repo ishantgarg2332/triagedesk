@@ -28,7 +28,9 @@ class DraftReply(BaseModel):
     flagged: bool
 
 def draft_reply(ticket: str) -> DraftReply:
-    articles = find_articles(ticket)
+    articles_list = find_articles(ticket)
+    articles = "\n\n".join([article["text"] for article in articles_list])
+
     prompt = f"""
     <article>
      {articles}

@@ -13,15 +13,16 @@ def load_articles() -> list[dict]:
             articles.append({"id": f"{file_id}-{num}", "text": section})
     return articles
 
-all_articles = load_articles()
-
 def cosine_similarity(a: list[float], b: list[float]) -> float:
     return np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b))
 
+all_articles = load_articles()
+articles_embeddings = embed([article["text"] for article in all_articles])
+
 @lru_cache
 def load_article_vectors(ticket: str):
-    vectors = embed([ticket] + [article["text"] for article in all_articles])
-    return (vectors[0], vectors[1:])
+    ticket_embedding = embed(ticket)
+    return (ticket_embedding, articles_embeddings)
 
 def find_articles(ticket: str, k: int = 3) -> list[dict]:
     (ticket_vector, article_vectors) = load_article_vectors(ticket)

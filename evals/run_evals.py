@@ -48,5 +48,5 @@ print(f"Flagged correct:  {flagged_ok}/{flagged_total}")
 print(f"Errors: {errors}")
 
 
-if answered_ok != answered_total or flagged_ok != flagged_total or errors != 0:
-    sys.exit(1)
+if hits != total or answered_ok != answered_total or flagged_ok != flagged_total or errors != 0:
+    sys.exit("Evals Failed!")

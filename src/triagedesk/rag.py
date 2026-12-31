@@ -21,7 +21,7 @@ articles_embeddings = embed([article["text"] for article in all_articles])
 
 @lru_cache
 def load_article_vectors(ticket: str):
-    ticket_embedding = embed(ticket)
+    ticket_embedding = embed(ticket)[0]
     return (ticket_embedding, articles_embeddings)
 
 def find_articles(ticket: str, k: int = 3) -> list[dict]:
